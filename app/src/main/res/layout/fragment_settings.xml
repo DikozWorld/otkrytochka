@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    tools:context=".ui.settings.SettingsFragment">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <!-- Заглушка: в ЛР №2 значения будут храниться в SharedPreferences -->
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/reminders_switch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:minHeight="64dp"
+            android:text="@string/settings_reminders"
+            android:textAppearance="@style/Text.Otkrytochka.Body" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/large_text_switch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:checked="false"
+            android:minHeight="64dp"
+            android:text="@string/settings_large_text"
+            android:textAppearance="@style/Text.Otkrytochka.Body" />
+
+        <TextView
+            android:layout_marginTop="24dp"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/settings_about"
+            android:textAppearance="@style/Text.Otkrytochka.Body" />
+
+    </LinearLayout>
+
+</ScrollView>

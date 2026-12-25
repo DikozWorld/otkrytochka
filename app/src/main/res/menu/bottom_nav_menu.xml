@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- id пунктов совпадают с id экранов в nav_graph.xml: так NavigationUI связывает их сам -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/galleryFragment"
+        android:icon="@drawable/ic_gallery"
+        android:title="@string/nav_gallery" />
+    <item
+        android:id="@+id/editorFragment"
+        android:icon="@drawable/ic_editor"
+        android:title="@string/nav_editor" />
+    <item
+        android:id="@+id/holidaysFragment"
+        android:icon="@drawable/ic_holidays"
+        android:title="@string/nav_holidays" />
+    <item
+        android:id="@+id/settingsFragment"
+        android:icon="@drawable/ic_settings"
+        android:title="@string/nav_settings" />
+</menu>

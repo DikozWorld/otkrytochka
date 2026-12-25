@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/galleryFragment">
+
+    <fragment
+        android:id="@+id/galleryFragment"
+        android:name="ru.oreluniver.otkrytochka.ui.gallery.GalleryFragment"
+        android:label="@string/title_gallery"
+        tools:layout="@layout/fragment_gallery" />
+
+    <fragment
+        android:id="@+id/editorFragment"
+        android:name="ru.oreluniver.otkrytochka.ui.editor.EditorFragment"
+        android:label="@string/title_editor"
+        tools:layout="@layout/fragment_editor">
+        <action
+            android:id="@+id/action_editor_to_send"
+            app:destination="@id/sendFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/sendFragment"
+        android:name="ru.oreluniver.otkrytochka.ui.send.SendFragment"
+        android:label="@string/title_send"
+        tools:layout="@layout/fragment_send" />
+
+    <fragment
+        android:id="@+id/holidaysFragment"
+        android:name="ru.oreluniver.otkrytochka.ui.holidays.HolidaysFragment"
+        android:label="@string/title_holidays"
+        tools:layout="@layout/fragment_holidays" />
+
+    <fragment
+        android:id="@+id/settingsFragment"
+        android:name="ru.oreluniver.otkrytochka.ui.settings.SettingsFragment"
+        android:label="@string/title_settings"
+        tools:layout="@layout/fragment_settings" />
+</navigation>

@@ -1,9 +1,42 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+<resources>
     <style name="Base.Theme.Otkrytochka" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorPrimary">@color/raspberry</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/raspberry_container</item>
+        <item name="colorOnPrimaryContainer">@color/on_raspberry_container</item>
+        <item name="colorSecondaryContainer">@color/raspberry_container</item>
+        <item name="colorOnSecondaryContainer">@color/on_raspberry_container</item>
+        <item name="android:colorBackground">@color/surface_light</item>
+        <item name="colorOnBackground">@color/on_surface_light</item>
+        <item name="colorSurface">@color/surface_light</item>
+        <item name="colorOnSurface">@color/on_surface_light</item>
+        <item name="colorOnSurfaceVariant">@color/on_surface_variant_light</item>
     </style>
 
     <style name="Theme.Otkrytochka" parent="Base.Theme.Otkrytochka" />
+
+    <!-- Крупный текст и кнопки: приложением пользуются и пожилые люди -->
+    <style name="Text.Otkrytochka.Headline" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:textSize">26sp</item>
+    </style>
+
+    <style name="Text.Otkrytochka.Body" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textSize">20sp</item>
+    </style>
+
+    <style name="Text.Otkrytochka.NavLabel" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="Button.Otkrytochka" parent="Widget.Material3.Button">
+        <item name="android:minHeight">64dp</item>
+        <item name="android:textSize">20sp</item>
+        <item name="iconSize">28dp</item>
+    </style>
+
+    <style name="Button.Otkrytochka.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">64dp</item>
+        <item name="android:textSize">20sp</item>
+        <item name="iconSize">28dp</item>
+    </style>
 </resources>

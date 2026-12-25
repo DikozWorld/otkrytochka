@@ -1,5 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
+    <!-- Светлая тема -->
+    <color name="raspberry">#A3195B</color>
+    <color name="raspberry_container">#FFD9E4</color>
+    <color name="on_raspberry_container">#3E001E</color>
+    <color name="surface_light">#FFF8F9</color>
+    <color name="on_surface_light">#22191C</color>
+    <color name="on_surface_variant_light">#51434A</color>
+
+    <!-- Тёмная тема -->
+    <color name="pink_light">#FFB0CB</color>
+    <color name="on_pink_light">#640034</color>
+    <color name="raspberry_container_dark">#82104A</color>
+    <color name="surface_dark">#191114</color>
+    <color name="on_surface_dark">#F0DEE3</color>
+    <color name="on_surface_variant_dark">#D6C1C9</color>
+
+    <!-- Фоны открыток, одинаковые в обеих темах -->
+    <color name="postcard_pink">#FFD6E3</color>
+    <color name="postcard_blue">#CFE6FF</color>
+    <color name="postcard_yellow">#FFF0B8</color>
+    <color name="postcard_green">#D3F0CF</color>
+    <color name="postcard_text">#3A1526</color>
+
     <color name="white">#FFFFFFFF</color>
 </resources>
