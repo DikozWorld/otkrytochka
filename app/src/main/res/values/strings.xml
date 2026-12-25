@@ -86,4 +86,27 @@
     <string name="chip_day">За день</string>
     <string name="chip_three_days">За 3 дня</string>
     <string name="chip_week">За неделю</string>
+    <string name="title_holiday_import">Праздники из интернета</string>
+    <string name="title_greeting">Поздравления</string>
+    <string name="loading">Загрузка</string>
+    <string name="retry">Повторить</string>
+    <string name="error_no_internet">Не получилось загрузить. Проверьте подключение к интернету.</string>
+    <string name="error_server">Сервис временно не отвечает. Попробуйте чуть позже.</string>
+    <string name="import_open">Загрузить из интернета</string>
+    <string name="import_intro">Нажмите на праздник, чтобы добавить его в свой список.</string>
+    <string name="import_add_all">Добавить все</string>
+    <string name="import_added">%1$s, уже в списке</string>
+    <string name="import_tap">%1$s, нажмите, чтобы добавить</string>
+    <string name="editor_greeting">Подобрать поздравление</string>
+    <string name="greeting_next">Другое поздравление</string>
+    <string name="greeting_insert">Вставить в открытку</string>
+    <string name="settings_preview">Показать пример напоминания</string>
+    <string name="channel_name">Напоминания о праздниках</string>
+    <string name="channel_description">Сообщают о приближающемся празднике, чтобы вы успели отправить открытку</string>
+    <string name="reminder_title">Скоро праздник: %1$s</string>
+    <string name="reminder_today">Уже сегодня! Ещё не поздно отправить открытку.</string>
+    <string name="reminder_tomorrow">Уже завтра! Самое время сделать открытку.</string>
+    <string name="reminder_days">Осталось дней: %1$d. Самое время сделать открытку.</string>
+    <string name="notifications_denied">Уведомления запрещены, напоминания не придут</string>
+    <string name="notifications_open_settings">Включить</string>
 </resources>

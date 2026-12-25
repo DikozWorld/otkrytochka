@@ -8,6 +8,7 @@ import android.widget.LinearLayout
 import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.setFragmentResultListener
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
@@ -23,6 +24,7 @@ import ru.oreluniver.otkrytochka.ui.common.collectWhenStarted
 import ru.oreluniver.otkrytochka.ui.common.preferRussianKeyboard
 import ru.oreluniver.otkrytochka.ui.common.selectedBackground
 import ru.oreluniver.otkrytochka.ui.common.showComingSoon
+import ru.oreluniver.otkrytochka.ui.greeting.GreetingFragment
 
 /** Редактор: создаёт новую открытку или меняет сохранённую. */
 class EditorFragment : Fragment(R.layout.fragment_editor) {
@@ -44,6 +46,12 @@ class EditorFragment : Fragment(R.layout.fragment_editor) {
             viewModel.onBackgroundSelected(group.selectedBackground)
         }
         binding.templateButton.setOnClickListener { chooseTemplate() }
+        binding.greetingButton.setOnClickListener {
+            findNavController().navigate(R.id.greetingFragment)
+        }
+        setFragmentResultListener(GreetingFragment.REQUEST_GREETING) { _, result ->
+            viewModel.onGreetingSelected(result.getString(GreetingFragment.KEY_TEXT).orEmpty())
+        }
         binding.stickersButton.setOnClickListener { chooseStickers() }
         binding.photoButton.setOnClickListener { it.showComingSoon() }
         binding.saveButton.setOnClickListener {

@@ -55,6 +55,12 @@ class MainActivity : AppCompatActivity() {
         )
         binding.toolbar.setupWithNavController(navController, AppBarConfiguration(topLevelScreens))
         binding.bottomNav.setupWithNavController(navController)
+        // Вкладка может открыться на вложенном экране (например, на редактировании открытки).
+        // NavigationUI в этом случае её не подсвечивает, поэтому всегда возвращаем true сами
+        binding.bottomNav.setOnItemSelectedListener { item ->
+            NavigationUI.onNavDestinationSelected(item, navController)
+            true
+        }
 
         // Повторное нажатие на вкладку возвращает к её первому экрану
         binding.bottomNav.setOnItemReselectedListener { item ->

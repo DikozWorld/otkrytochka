@@ -61,6 +61,14 @@
             android:layout_marginTop="16dp"
             android:text="@string/editor_template" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/greeting_button"
+            style="@style/Button.Otkrytochka.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/editor_greeting" />
+
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/title_layout"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"

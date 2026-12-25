@@ -92,4 +92,16 @@
             app:argType="long" />
     </fragment>
 
+    <fragment
+        android:id="@+id/holidayImportFragment"
+        android:name="ru.oreluniver.otkrytochka.ui.holidays.HolidayImportFragment"
+        android:label="@string/title_holiday_import"
+        tools:layout="@layout/fragment_holiday_import" />
+
+    <fragment
+        android:id="@+id/greetingFragment"
+        android:name="ru.oreluniver.otkrytochka.ui.greeting.GreetingFragment"
+        android:label="@string/title_greeting"
+        tools:layout="@layout/fragment_greeting" />
+
 </navigation>

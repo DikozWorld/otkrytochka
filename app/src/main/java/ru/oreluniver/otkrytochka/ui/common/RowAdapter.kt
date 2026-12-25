@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -22,7 +23,8 @@ data class Row(
 /** Адаптер RecyclerView для наклеек, шаблонов и праздников. */
 class RowAdapter(
     private val onClick: (Long) -> Unit,
-    private val onDelete: (Long) -> Unit
+    /** Если null, кнопки удаления в строке нет. */
+    private val onDelete: ((Long) -> Unit)? = null
 ) : ListAdapter<Row, RowAdapter.RowViewHolder>(RowDiff) {
 
     class RowViewHolder(val binding: ItemRowBinding) : RecyclerView.ViewHolder(binding.root)
@@ -42,7 +44,8 @@ class RowAdapter(
             deleteButton.contentDescription =
                 root.context.getString(R.string.delete_named, row.title)
             root.setOnClickListener { onClick(row.id) }
-            deleteButton.setOnClickListener { onDelete(row.id) }
+            deleteButton.isVisible = onDelete != null
+            deleteButton.setOnClickListener { onDelete?.invoke(row.id) }
         }
     }
 

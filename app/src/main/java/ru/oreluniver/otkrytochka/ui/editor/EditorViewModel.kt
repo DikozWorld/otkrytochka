@@ -61,6 +61,11 @@ class EditorViewModel(
     fun onTemplateSelected(template: Template) =
         _draft.update { it.copy(text = template.defaultText, background = template.background) }
 
+    /** Уже написанный текст не стираем, а дописываем поздравление после него. */
+    fun onGreetingSelected(greeting: String) = _draft.update {
+        it.copy(text = if (it.text.isBlank()) greeting else it.text.trimEnd() + "\n" + greeting)
+    }
+
     suspend fun allStickers(): List<Sticker> = database.stickerDao().observeAll().first()
 
     suspend fun allTemplates(): List<Template> = database.templateDao().observeAll().first()
