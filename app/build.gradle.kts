@@ -50,6 +50,7 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.work.runtime)
     implementation(libs.coil)
+    implementation(libs.flexbox)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.material)
     implementation(libs.retrofit)

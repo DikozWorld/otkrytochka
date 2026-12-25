@@ -13,68 +13,111 @@
         android:orientation="vertical"
         android:padding="24dp">
 
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/postcard_preview"
+        <include
+            android:id="@+id/postcard"
+            layout="@layout/view_postcard" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/draw_button"
+            style="@style/Button.Otkrytochka.Outlined"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardBackgroundColor="@color/postcard_pink">
+            android:layout_marginTop="16dp"
+            android:text="@string/draw_start" />
 
-            <LinearLayout
+        <LinearLayout
+            android:id="@+id/drawing_tools"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center"
-                android:minHeight="220dp"
-                android:orientation="vertical"
-                android:clipChildren="false"
-                android:clipToPadding="false"
-                android:padding="24dp">
+                android:text="@string/draw_hint"
+                android:textAppearance="@style/Text.Otkrytochka.Body" />
 
-                <com.google.android.material.imageview.ShapeableImageView
-                    android:id="@+id/preview_photo"
-                    android:layout_width="match_parent"
-                    android:layout_height="220dp"
-                    android:layout_marginBottom="16dp"
-                    android:contentDescription="@string/photo_description"
-                    android:scaleType="centerCrop"
-                    android:visibility="gone"
-                    app:shapeAppearance="@style/ShapeAppearance.Material3.Corner.Medium"
-                    tools:src="@drawable/ic_gallery"
-                    tools:visibility="visible" />
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/brush_group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:selectionRequired="true"
+                app:singleSelection="true">
 
-                <TextView
-                    android:id="@+id/preview_text"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:textAppearance="@style/Text.Otkrytochka.Headline"
-                    android:textColor="@color/postcard_text"
-                    tools:text="@string/editor_preview_placeholder" />
-
-                <HorizontalScrollView
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_brush_red"
+                    style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:clipChildren="false">
+                    android:checked="true"
+                    android:text="@string/brush_red"
+                    android:textSize="18sp"
+                    app:chipMinHeight="48dp" />
 
-                    <LinearLayout
-                        android:id="@+id/preview_stickers"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:clipChildren="false"
-                        android:orientation="horizontal" />
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_brush_blue"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/brush_blue"
+                    android:textSize="18sp"
+                    app:chipMinHeight="48dp" />
 
-                </HorizontalScrollView>
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_brush_green"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/brush_green"
+                    android:textSize="18sp"
+                    app:chipMinHeight="48dp" />
 
-            </LinearLayout>
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_brush_gold"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/brush_gold"
+                    android:textSize="18sp"
+                    app:chipMinHeight="48dp" />
 
-        </com.google.android.material.card.MaterialCardView>
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_brush_white"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/brush_white"
+                    android:textSize="18sp"
+                    app:chipMinHeight="48dp" />
+
+            </com.google.android.material.chip.ChipGroup>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/undo_button"
+                style="@style/Button.Otkrytochka.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/draw_undo" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/clear_button"
+                style="@style/Button.Otkrytochka.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/draw_clear" />
+
+        </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/template_button"
             style="@style/Button.Otkrytochka.Outlined"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="8dp"
             android:text="@string/editor_template" />
 
         <com.google.android.material.button.MaterialButton
@@ -129,6 +172,14 @@
         <include
             android:id="@+id/background_picker"
             layout="@layout/view_background_picker" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/background_image_button"
+            style="@style/Button.Otkrytochka.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/background_image_add" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/stickers_button"

@@ -30,6 +30,9 @@ class GalleryFragment : Fragment(R.layout.fragment_gallery) {
             onClick = { postcard ->
                 findNavController().navigate(R.id.postcardEditFragment, idArgument(postcard.id))
             },
+            onSend = { postcard ->
+                findNavController().navigate(R.id.sendFragment, idArgument(postcard.id))
+            },
             onDelete = { postcard ->
                 viewModel.delete(postcard)
                 view.showDeleted(onUndo = { viewModel.restore(postcard) })

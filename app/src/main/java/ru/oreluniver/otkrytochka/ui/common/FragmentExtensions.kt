@@ -38,8 +38,3 @@ fun View.showDeleted(onUndo: () -> Unit) {
         .setAction(R.string.undo) { onUndo() }
         .show()
 }
-
-/** Временный ответ кнопок, логика которых появится в следующих лабораторных. */
-fun View.showComingSoon() {
-    Snackbar.make(this, R.string.coming_soon, Snackbar.LENGTH_SHORT).show()
-}

@@ -26,7 +26,11 @@
             </intent-filter>
         </activity>
 
-        <!-- Даёт приложению камеры доступ к одному файлу, в который она запишет снимок -->
+        <receiver
+            android:name=".share.PostcardSentReceiver"
+            android:exported="false" />
+
+        <!-- Даёт камере и мессенджерам доступ к отдельным файлам, а не ко всей папке -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.photos"

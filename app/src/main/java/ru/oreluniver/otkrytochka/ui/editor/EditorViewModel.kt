@@ -24,6 +24,7 @@ import ru.oreluniver.otkrytochka.data.db.AppDatabase
 import ru.oreluniver.otkrytochka.data.model.Postcard
 import ru.oreluniver.otkrytochka.data.model.PostcardBackground
 import ru.oreluniver.otkrytochka.data.model.Sticker
+import ru.oreluniver.otkrytochka.data.model.Stroke
 import ru.oreluniver.otkrytochka.data.model.Template
 import ru.oreluniver.otkrytochka.data.photo.PhotoStorage
 import ru.oreluniver.otkrytochka.ui.common.ARG_ID
@@ -38,6 +39,13 @@ class EditorViewModel(
     /** Открытка, которую редактируем. У новой id = 0, пока её не сохранили. */
     private val _draft = MutableStateFlow(Postcard())
     val draft: StateFlow<Postcard> = _draft.asStateFlow()
+
+    private val _isDrawing = MutableStateFlow(false)
+
+    /** Включён ли режим рисования. */
+    val isDrawing: StateFlow<Boolean> = _isDrawing.asStateFlow()
+
+    fun toggleDrawing() = _isDrawing.update { !it }
 
     /** Наклейки, выбранные для этой открытки. */
     val selectedStickers: Flow<List<Sticker>> =
@@ -71,10 +79,20 @@ class EditorViewModel(
         it.copy(text = if (it.text.isBlank()) greeting else it.text.trimEnd() + "\n" + greeting)
     }
 
-    /** Возвращает false, если фото не удалось прочитать. */
-    suspend fun addPhoto(source: Uri): Boolean {
+    /** Куда пойдёт картинка из галереи: на фон или отдельным фото. */
+    var isPickingBackground: Boolean
+        get() = savedStateHandle[KEY_PICKING_BACKGROUND] ?: false
+        set(value) {
+            savedStateHandle[KEY_PICKING_BACKGROUND] = value
+        }
+
+    /** Возвращает false, если картинку не удалось прочитать. */
+    suspend fun addImage(source: Uri): Boolean {
+        val toBackground = isPickingBackground
         val copy = photoStorage.copy(source) ?: return false
-        _draft.update { it.copy(photoUri = copy) }
+        _draft.update {
+            if (toBackground) it.copy(backgroundImageUri = copy) else it.copy(photoUri = copy)
+        }
         return true
     }
 
@@ -93,14 +111,22 @@ class EditorViewModel(
         _draft.update { it.copy(photoUri = photo) }
     }
 
+    fun onBackgroundImageRemoved() = _draft.update { it.copy(backgroundImageUri = null) }
+
+    fun onStrokeDrawn(stroke: Stroke) = _draft.update { it.copy(drawing = it.drawing + stroke) }
+
+    fun undoStroke() = _draft.update { it.copy(drawing = it.drawing.dropLast(1)) }
+
+    fun clearDrawing() = _draft.update { it.copy(drawing = emptyList()) }
+
     fun onPhotoRemoved() = _draft.update { it.copy(photoUri = null) }
 
     suspend fun allStickers(): List<Sticker> = database.stickerDao().observeAll().first()
 
     suspend fun allTemplates(): List<Template> = database.templateDao().observeAll().first()
 
-    /** Новую открытку добавляет, существующую обновляет. */
-    suspend fun save() {
+    /** Новую открытку добавляет, существующую обновляет. Возвращает id. */
+    suspend fun save(): Long {
         val postcard = _draft.value
         if (postcard.id == 0L) {
             val newId = database.postcardDao().insert(postcard)
@@ -108,10 +134,12 @@ class EditorViewModel(
         } else {
             database.postcardDao().update(postcard)
         }
+        return _draft.value.id
     }
 
     companion object {
         private const val KEY_CAMERA_PHOTO = "camera_photo"
+        private const val KEY_PICKING_BACKGROUND = "picking_background"
 
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {

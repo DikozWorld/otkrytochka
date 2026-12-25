@@ -4,8 +4,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.EditText
-import android.widget.ImageView
-import android.widget.LinearLayout
 import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
@@ -16,7 +14,6 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navOptions
-import coil.load
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
@@ -26,8 +23,11 @@ import ru.oreluniver.otkrytochka.data.model.Sticker
 import ru.oreluniver.otkrytochka.data.model.StickerImage
 import ru.oreluniver.otkrytochka.databinding.FragmentEditorBinding
 import ru.oreluniver.otkrytochka.ui.common.collectWhenStarted
+import ru.oreluniver.otkrytochka.ui.common.idArgument
 import ru.oreluniver.otkrytochka.ui.common.preferRussianKeyboard
 import ru.oreluniver.otkrytochka.ui.common.selectedBackground
+import ru.oreluniver.otkrytochka.ui.common.show
+import ru.oreluniver.otkrytochka.ui.common.showStickers
 import ru.oreluniver.otkrytochka.ui.greeting.GreetingFragment
 
 /** Редактор: создаёт новую открытку или меняет сохранённую. */
@@ -37,7 +37,7 @@ class EditorFragment : Fragment(R.layout.fragment_editor) {
 
     private val photoPicker = PhotoPicker(
         fragment = this,
-        onPicked = ::addPhoto,
+        onPicked = ::addImage,
         onTaken = { viewModel.onCameraPhotoTaken() }
     )
 
@@ -47,24 +47,67 @@ class EditorFragment : Fragment(R.layout.fragment_editor) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val binding = FragmentEditorBinding.bind(view)
-        val backgroundGroup = binding.backgroundPicker.root
         shownStickerIds = null
-        preferRussianKeyboard(binding.titleInput, binding.textInput)
 
+        setupFields(binding)
+        setupDrawing(binding)
+        setupButtons(binding)
+        setFragmentResultListener(GreetingFragment.REQUEST_GREETING) { _, result ->
+            viewModel.onGreetingSelected(result.getString(GreetingFragment.KEY_TEXT).orEmpty())
+        }
+
+        collectWhenStarted(viewModel.draft) { postcard -> render(binding, postcard) }
+        collectWhenStarted(viewModel.selectedStickers) { stickers -> renderStickers(binding, stickers) }
+        collectWhenStarted(viewModel.isDrawing) { isDrawing ->
+            binding.postcard.drawing.isDrawingEnabled = isDrawing
+            binding.drawingTools.isVisible = isDrawing
+            binding.drawButton.setText(if (isDrawing) R.string.draw_finish else R.string.draw_start)
+        }
+    }
+
+    private fun setupFields(binding: FragmentEditorBinding) {
+        preferRussianKeyboard(binding.titleInput, binding.textInput)
         binding.titleInput.doAfterTextChanged { viewModel.onTitleChanged(it.toString()) }
         binding.textInput.doAfterTextChanged {
             binding.textLayout.error = null
             viewModel.onTextChanged(it.toString())
         }
-        backgroundGroup.setOnCheckedStateChangeListener { group, _ ->
+        binding.backgroundPicker.root.setOnCheckedStateChangeListener { group, _ ->
             viewModel.onBackgroundSelected(group.selectedBackground)
         }
+    }
+
+    private fun setupDrawing(binding: FragmentEditorBinding) {
+        val canvas = binding.postcard.drawing
+        canvas.onStrokeDrawn = viewModel::onStrokeDrawn
+        fun updateBrush() {
+            val color = when (binding.brushGroup.checkedChipId) {
+                R.id.chip_brush_blue -> R.color.brush_blue
+                R.id.chip_brush_green -> R.color.brush_green
+                R.id.chip_brush_gold -> R.color.brush_gold
+                R.id.chip_brush_white -> R.color.white
+                else -> R.color.brush_red
+            }
+            canvas.brushColor = ContextCompat.getColor(requireContext(), color)
+        }
+        updateBrush()
+        binding.brushGroup.setOnCheckedStateChangeListener { _, _ -> updateBrush() }
+        binding.drawButton.setOnClickListener { viewModel.toggleDrawing() }
+        binding.undoButton.setOnClickListener { viewModel.undoStroke() }
+        binding.clearButton.setOnClickListener { viewModel.clearDrawing() }
+    }
+
+    private fun setupButtons(binding: FragmentEditorBinding) {
         binding.templateButton.setOnClickListener { chooseTemplate() }
         binding.greetingButton.setOnClickListener {
             findNavController().navigate(R.id.greetingFragment)
         }
-        setFragmentResultListener(GreetingFragment.REQUEST_GREETING) { _, result ->
-            viewModel.onGreetingSelected(result.getString(GreetingFragment.KEY_TEXT).orEmpty())
+        binding.backgroundImageButton.setOnClickListener {
+            if (viewModel.draft.value.backgroundImageUri == null) {
+                pickImage(forBackground = true)
+            } else {
+                viewModel.onBackgroundImageRemoved()
+            }
         }
         binding.stickersButton.setOnClickListener { chooseStickers() }
         binding.photoButton.setOnClickListener { choosePhoto() }
@@ -72,17 +115,12 @@ class EditorFragment : Fragment(R.layout.fragment_editor) {
             saveAnd(binding) { findNavController().popBackStack(R.id.galleryFragment, false) }
         }
         binding.toSendButton.setOnClickListener {
-            saveAnd(binding) {
+            saveAnd(binding) { id ->
                 // Редактор убираем из истории: в нём должна начаться новая открытка
-                findNavController().navigate(R.id.sendFragment, null, navOptions {
+                findNavController().navigate(R.id.sendFragment, idArgument(id), navOptions {
                     popUpTo(R.id.galleryFragment)
                 })
             }
-        }
-
-        collectWhenStarted(viewModel.draft) { postcard -> render(binding, postcard) }
-        collectWhenStarted(viewModel.selectedStickers) { stickers ->
-            renderStickers(binding.previewStickers, stickers)
         }
     }
 
@@ -90,32 +128,26 @@ class EditorFragment : Fragment(R.layout.fragment_editor) {
         binding.titleInput.setTextIfChanged(postcard.title)
         binding.textInput.setTextIfChanged(postcard.text)
         binding.backgroundPicker.root.selectedBackground = postcard.background
-        binding.previewPhoto.isVisible = postcard.photoUri != null
-        // render() вызывается на каждую букву текста, а фото нужно загрузить только один раз
-        if (binding.previewPhoto.tag != postcard.photoUri) {
-            binding.previewPhoto.tag = postcard.photoUri
-            binding.previewPhoto.load(postcard.photoUri)
-        }
+        binding.postcard.show(postcard, getString(R.string.editor_preview_placeholder))
         binding.photoButton.setText(
             if (postcard.photoUri == null) R.string.editor_photo else R.string.editor_photo_change
         )
-        binding.previewText.text =
-            postcard.text.ifBlank { getString(R.string.editor_preview_placeholder) }
-        binding.postcardPreview.setCardBackgroundColor(
-            ContextCompat.getColor(requireContext(), postcard.background.color)
+        binding.backgroundImageButton.setText(
+            if (postcard.backgroundImageUri == null) {
+                R.string.background_image_add
+            } else {
+                R.string.background_image_remove
+            }
         )
+        binding.undoButton.isEnabled = postcard.drawing.isNotEmpty()
+        binding.clearButton.isEnabled = postcard.drawing.isNotEmpty()
     }
 
-    private fun renderStickers(container: LinearLayout, stickers: List<Sticker>) {
-        val size = resources.getDimensionPixelSize(R.dimen.sticker_size)
-        container.removeAllViews()
-        for (sticker in stickers) {
-            val image = ImageView(requireContext())
-            val picture = StickerImage.byUrl(sticker.imageUrl)
-            image.setImageResource(picture.drawable)
-            image.contentDescription = sticker.name
-            image.setOnClickListener { it.playStickerAnimation(picture) }
-            container.addView(image, size, size)
+    private fun renderStickers(binding: FragmentEditorBinding, stickers: List<Sticker>) {
+        binding.postcard.showStickers(stickers) { image, sticker ->
+            image.setOnClickListener {
+                it.playStickerAnimation(StickerImage.byUrl(sticker.imageUrl))
+            }
             if (shownStickerIds?.contains(sticker.id) == false) image.playStickerAppearance()
         }
         shownStickerIds = stickers.map { it.id }.toSet()
@@ -154,7 +186,7 @@ class EditorFragment : Fragment(R.layout.fragment_editor) {
 
     private fun choosePhoto() {
         val actions = mutableListOf<Pair<Int, () -> Unit>>(
-            R.string.photo_from_gallery to { photoPicker.pickFromGallery() },
+            R.string.photo_from_gallery to { pickImage(forBackground = false) },
             R.string.photo_from_camera to { takePhoto() }
         )
         if (viewModel.draft.value.photoUri != null) {
@@ -168,14 +200,19 @@ class EditorFragment : Fragment(R.layout.fragment_editor) {
             .show()
     }
 
+    private fun pickImage(forBackground: Boolean) {
+        viewModel.isPickingBackground = forBackground
+        photoPicker.pickFromGallery()
+    }
+
     private fun takePhoto() {
         val started = photoPicker.takePhoto(viewModel.prepareCameraPhoto())
         if (!started) showMessage(R.string.error_no_camera)
     }
 
-    private fun addPhoto(uri: Uri) {
+    private fun addImage(uri: Uri) {
         lifecycleScope.launch {
-            if (!viewModel.addPhoto(uri)) showMessage(R.string.error_photo)
+            if (!viewModel.addImage(uri)) showMessage(R.string.error_photo)
         }
     }
 
@@ -184,7 +221,7 @@ class EditorFragment : Fragment(R.layout.fragment_editor) {
     }
 
     /** Сохраняет открытку, а потом выполняет [action]. Пустую открытку сохранять не даёт. */
-    private fun saveAnd(binding: FragmentEditorBinding, action: () -> Unit) {
+    private fun saveAnd(binding: FragmentEditorBinding, action: (id: Long) -> Unit) {
         if (viewModel.draft.value.text.isBlank()) {
             binding.textLayout.error = getString(R.string.error_text)
             binding.textInput.requestFocus()
@@ -193,8 +230,7 @@ class EditorFragment : Fragment(R.layout.fragment_editor) {
         binding.saveButton.isEnabled = false // защита от двойного нажатия
         binding.toSendButton.isEnabled = false
         viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.save()
-            action()
+            action(viewModel.save())
         }
     }
 

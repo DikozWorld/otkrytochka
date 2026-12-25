@@ -15,6 +15,8 @@ data class Postcard(
     val backgroundImageUri: String? = null,
     val stickerIds: List<Long> = emptyList(),
     val photoUri: String? = null,
+    /** Рисунок поверх открытки. */
+    val drawing: List<Stroke> = emptyList(),
     val createdAt: LocalDateTime = LocalDateTime.now(),
     val isSent: Boolean = false,
     val sentAt: LocalDateTime? = null

@@ -33,7 +33,6 @@
     <string name="settings_reminders">Напоминать о праздниках</string>
     <string name="settings_large_text">Очень крупный текст</string>
     <string name="settings_about">Открыточка, версия 1.0</string>
-    <string name="coming_soon">Эта функция скоро появится</string>
 
     <string name="title_postcard_edit">Изменить открытку</string>
     <string name="title_stickers">Наклейки</string>
@@ -117,4 +116,21 @@
     <string name="photo_description">Фото на открытке</string>
     <string name="error_photo">Не получилось открыть это фото. Выберите другое.</string>
     <string name="error_no_camera">На телефоне не нашлось приложения камеры</string>
+    <string name="draw_start">Порисовать пальцем</string>
+    <string name="draw_finish">Закончить рисование</string>
+    <string name="draw_hint">Рисуйте пальцем прямо на открытке.</string>
+    <string name="draw_undo">Отменить линию</string>
+    <string name="draw_clear">Стереть рисунок</string>
+    <string name="drawing_description">Рисунок на открытке</string>
+    <string name="brush_red">Красный</string>
+    <string name="brush_blue">Синий</string>
+    <string name="brush_green">Зелёный</string>
+    <string name="brush_gold">Золотой</string>
+    <string name="brush_white">Белый</string>
+    <string name="background_image_add">Картинка на фон</string>
+    <string name="background_image_remove">Убрать картинку с фона</string>
+    <string name="send_chooser_title">Отправить открытку</string>
+    <string name="send_named">Отправить: %1$s</string>
+    <string name="error_send">Не получилось подготовить открытку. Попробуйте ещё раз.</string>
+    <string name="postcard_sent">Отправлена %1$s</string>
 </resources>

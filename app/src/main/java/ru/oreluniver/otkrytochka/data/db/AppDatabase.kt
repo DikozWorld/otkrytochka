@@ -10,7 +10,7 @@ import ru.oreluniver.otkrytochka.data.model.Template
 
 @Database(
     entities = [Postcard::class, Sticker::class, Template::class, Holiday::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 @TypeConverters(Converters::class)

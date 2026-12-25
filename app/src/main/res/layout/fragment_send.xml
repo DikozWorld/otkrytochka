@@ -14,12 +14,9 @@
         android:orientation="vertical"
         android:padding="24dp">
 
-        <ImageView
-            android:layout_width="96dp"
-            android:layout_height="96dp"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_send"
-            app:tint="?attr/colorPrimary" />
+        <include
+            android:id="@+id/postcard"
+            layout="@layout/view_postcard" />
 
         <TextView
             android:layout_marginTop="16dp"

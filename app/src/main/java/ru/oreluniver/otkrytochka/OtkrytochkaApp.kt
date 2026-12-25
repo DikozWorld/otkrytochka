@@ -10,6 +10,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import ru.oreluniver.otkrytochka.data.db.AppDatabase
+import ru.oreluniver.otkrytochka.data.db.MIGRATION_1_2
 import ru.oreluniver.otkrytochka.data.db.fillWithInitialData
 import ru.oreluniver.otkrytochka.data.network.GreetingApi
 import ru.oreluniver.otkrytochka.data.network.HolidayApi
@@ -31,6 +32,7 @@ class OtkrytochkaApp : Application() {
 
     val database: AppDatabase by lazy {
         Room.databaseBuilder(this, AppDatabase::class.java, "otkrytochka.db")
+            .addMigrations(MIGRATION_1_2)
             .addCallback(object : RoomDatabase.Callback() {
                 // Вызывается один раз, когда файла базы ещё не было
                 override fun onCreate(db: SupportSQLiteDatabase) {
@@ -45,8 +47,13 @@ class OtkrytochkaApp : Application() {
         HolidayNotifier(this).createChannel()
         scope.launch {
             val postcards = database.postcardDao().observeAll().first()
-            photoStorage.deleteUnused(postcards.mapNotNull { it.photoUri }.toSet())
+            photoStorage.deleteUnused(postcards.flatMap { listOfNotNull(it.photoUri, it.backgroundImageUri) }.toSet())
         }
         if (AppSettings(this).remindersEnabled) ReminderScheduler(this).start()
+    }
+
+    /** Для работы, которую нужно закончить, даже если экран уже закрыт. */
+    fun runInBackground(work: suspend () -> Unit) {
+        scope.launch { work() }
     }
 }

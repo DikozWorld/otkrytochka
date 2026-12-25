@@ -3,6 +3,8 @@ package ru.oreluniver.otkrytochka.data.db
 import androidx.room.TypeConverter
 import java.time.LocalDate
 import java.time.LocalDateTime
+import kotlinx.serialization.json.Json
+import ru.oreluniver.otkrytochka.data.model.Stroke
 
 /** SQLite не умеет хранить даты и списки, поэтому превращаем их в строки и обратно. */
 class Converters {
@@ -25,4 +27,10 @@ class Converters {
     @TypeConverter
     fun stringToIds(value: String): List<Long> =
         value.split(",").filter { it.isNotEmpty() }.map { it.toLong() }
+
+    @TypeConverter
+    fun drawingToString(value: List<Stroke>): String = Json.encodeToString(value)
+
+    @TypeConverter
+    fun stringToDrawing(value: String): List<Stroke> = Json.decodeFromString(value)
 }

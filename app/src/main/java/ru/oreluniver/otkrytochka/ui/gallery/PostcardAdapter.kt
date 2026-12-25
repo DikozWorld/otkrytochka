@@ -16,6 +16,7 @@ import ru.oreluniver.otkrytochka.ui.common.fullDate
 /** Показывает открытки в RecyclerView. */
 class PostcardAdapter(
     private val onClick: (Postcard) -> Unit,
+    private val onSend: (Postcard) -> Unit,
     private val onDelete: (Postcard) -> Unit
 ) : ListAdapter<Postcard, PostcardAdapter.PostcardViewHolder>(PostcardDiff) {
 
@@ -32,11 +33,16 @@ class PostcardAdapter(
             val context = root.context
             val name = postcard.title.ifEmpty { context.getString(R.string.postcard_untitled) }
             root.setCardBackgroundColor(ContextCompat.getColor(context, postcard.background.color))
-            photo.isVisible = postcard.photoUri != null
-            photo.load(postcard.photoUri)
+            val image = postcard.photoUri ?: postcard.backgroundImageUri
+            photo.isVisible = image != null
+            photo.load(image)
             title.text = name
             text.text = postcard.text
-            date.text = context.getString(R.string.postcard_created, postcard.createdAt.format(fullDate))
+            date.text = postcard.sentAt?.let {
+                context.getString(R.string.postcard_sent, it.format(fullDate))
+            } ?: context.getString(R.string.postcard_created, postcard.createdAt.format(fullDate))
+            sendButton.contentDescription = context.getString(R.string.send_named, name)
+            sendButton.setOnClickListener { onSend(postcard) }
             deleteButton.contentDescription = context.getString(R.string.delete_named, name)
             root.setOnClickListener { onClick(postcard) }
             deleteButton.setOnClickListener { onDelete(postcard) }
