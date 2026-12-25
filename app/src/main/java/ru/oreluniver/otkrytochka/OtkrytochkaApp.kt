@@ -7,12 +7,14 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import ru.oreluniver.otkrytochka.data.db.AppDatabase
 import ru.oreluniver.otkrytochka.data.db.fillWithInitialData
 import ru.oreluniver.otkrytochka.data.network.GreetingApi
 import ru.oreluniver.otkrytochka.data.network.HolidayApi
 import ru.oreluniver.otkrytochka.data.network.createApi
+import ru.oreluniver.otkrytochka.data.photo.PhotoStorage
 import ru.oreluniver.otkrytochka.data.settings.AppSettings
 import ru.oreluniver.otkrytochka.reminders.HolidayNotifier
 import ru.oreluniver.otkrytochka.reminders.ReminderScheduler
@@ -22,6 +24,8 @@ class OtkrytochkaApp : Application() {
 
     val holidayApi: HolidayApi by lazy { createApi(HolidayApi.BASE_URL) }
     val greetingApi: GreetingApi by lazy { createApi(GreetingApi.BASE_URL) }
+
+    val photoStorage: PhotoStorage by lazy { PhotoStorage(this) }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -39,6 +43,10 @@ class OtkrytochkaApp : Application() {
     override fun onCreate() {
         super.onCreate()
         HolidayNotifier(this).createChannel()
+        scope.launch {
+            val postcards = database.postcardDao().observeAll().first()
+            photoStorage.deleteUnused(postcards.mapNotNull { it.photoUri }.toSet())
+        }
         if (AppSettings(this).remindersEnabled) ReminderScheduler(this).start()
     }
 }

@@ -1,5 +1,7 @@
 package ru.oreluniver.otkrytochka.ui.editor
 
+import android.net.Uri
+import androidx.core.net.toUri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -13,6 +15,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -22,12 +25,14 @@ import ru.oreluniver.otkrytochka.data.model.Postcard
 import ru.oreluniver.otkrytochka.data.model.PostcardBackground
 import ru.oreluniver.otkrytochka.data.model.Sticker
 import ru.oreluniver.otkrytochka.data.model.Template
+import ru.oreluniver.otkrytochka.data.photo.PhotoStorage
 import ru.oreluniver.otkrytochka.ui.common.ARG_ID
 
 /** Хранит черновик открытки. Переживает поворот экрана, в отличие от фрагмента. */
 class EditorViewModel(
-    savedStateHandle: SavedStateHandle,
-    private val database: AppDatabase
+    private val savedStateHandle: SavedStateHandle,
+    private val database: AppDatabase,
+    private val photoStorage: PhotoStorage
 ) : ViewModel() {
 
     /** Открытка, которую редактируем. У новой id = 0, пока её не сохранили. */
@@ -38,7 +43,7 @@ class EditorViewModel(
     val selectedStickers: Flow<List<Sticker>> =
         combine(_draft, database.stickerDao().observeAll()) { postcard, stickers ->
             stickers.filter { it.id in postcard.stickerIds }
-        }
+        }.distinctUntilChanged() // чтобы наклейки не перерисовывались на каждую букву текста
 
     init {
         val id: Long = savedStateHandle[ARG_ID] ?: 0L
@@ -66,6 +71,30 @@ class EditorViewModel(
         it.copy(text = if (it.text.isBlank()) greeting else it.text.trimEnd() + "\n" + greeting)
     }
 
+    /** Возвращает false, если фото не удалось прочитать. */
+    suspend fun addPhoto(source: Uri): Boolean {
+        val copy = photoStorage.copy(source) ?: return false
+        _draft.update { it.copy(photoUri = copy) }
+        return true
+    }
+
+    /**
+     * Готовит файл для снимка. Адрес запоминаем в SavedStateHandle: пока открыта камера,
+     * система может выгрузить наше приложение из памяти.
+     */
+    fun prepareCameraPhoto(): Uri {
+        val file = photoStorage.createFile()
+        savedStateHandle[KEY_CAMERA_PHOTO] = file.toUri().toString()
+        return photoStorage.cameraUri(file)
+    }
+
+    fun onCameraPhotoTaken() {
+        val photo: String = savedStateHandle[KEY_CAMERA_PHOTO] ?: return
+        _draft.update { it.copy(photoUri = photo) }
+    }
+
+    fun onPhotoRemoved() = _draft.update { it.copy(photoUri = null) }
+
     suspend fun allStickers(): List<Sticker> = database.stickerDao().observeAll().first()
 
     suspend fun allTemplates(): List<Template> = database.templateDao().observeAll().first()
@@ -82,10 +111,12 @@ class EditorViewModel(
     }
 
     companion object {
+        private const val KEY_CAMERA_PHOTO = "camera_photo"
+
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as OtkrytochkaApp
-                EditorViewModel(createSavedStateHandle(), app.database)
+                EditorViewModel(createSavedStateHandle(), app.database, app.photoStorage)
             }
         }
     }

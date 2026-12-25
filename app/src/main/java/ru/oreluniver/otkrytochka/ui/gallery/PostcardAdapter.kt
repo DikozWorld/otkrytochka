@@ -3,9 +3,11 @@ package ru.oreluniver.otkrytochka.ui.gallery
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import coil.load
 import ru.oreluniver.otkrytochka.R
 import ru.oreluniver.otkrytochka.data.model.Postcard
 import ru.oreluniver.otkrytochka.databinding.ItemPostcardBinding
@@ -30,6 +32,8 @@ class PostcardAdapter(
             val context = root.context
             val name = postcard.title.ifEmpty { context.getString(R.string.postcard_untitled) }
             root.setCardBackgroundColor(ContextCompat.getColor(context, postcard.background.color))
+            photo.isVisible = postcard.photoUri != null
+            photo.load(postcard.photoUri)
             title.text = name
             text.text = postcard.text
             date.text = context.getString(R.string.postcard_created, postcard.createdAt.format(fullDate))

@@ -1,11 +1,14 @@
 package ru.oreluniver.otkrytochka.ui.editor
 
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
+import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.setFragmentResultListener
@@ -13,7 +16,9 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navOptions
+import coil.load
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 import ru.oreluniver.otkrytochka.R
 import ru.oreluniver.otkrytochka.data.model.Postcard
@@ -23,7 +28,6 @@ import ru.oreluniver.otkrytochka.databinding.FragmentEditorBinding
 import ru.oreluniver.otkrytochka.ui.common.collectWhenStarted
 import ru.oreluniver.otkrytochka.ui.common.preferRussianKeyboard
 import ru.oreluniver.otkrytochka.ui.common.selectedBackground
-import ru.oreluniver.otkrytochka.ui.common.showComingSoon
 import ru.oreluniver.otkrytochka.ui.greeting.GreetingFragment
 
 /** Редактор: создаёт новую открытку или меняет сохранённую. */
@@ -31,10 +35,20 @@ class EditorFragment : Fragment(R.layout.fragment_editor) {
 
     private val viewModel: EditorViewModel by viewModels { EditorViewModel.Factory }
 
+    private val photoPicker = PhotoPicker(
+        fragment = this,
+        onPicked = ::addPhoto,
+        onTaken = { viewModel.onCameraPhotoTaken() }
+    )
+
+    /** Наклейки, которые уже видны: анимация появления нужна только новым. */
+    private var shownStickerIds: Set<Long>? = null
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val binding = FragmentEditorBinding.bind(view)
         val backgroundGroup = binding.backgroundPicker.root
+        shownStickerIds = null
         preferRussianKeyboard(binding.titleInput, binding.textInput)
 
         binding.titleInput.doAfterTextChanged { viewModel.onTitleChanged(it.toString()) }
@@ -53,7 +67,7 @@ class EditorFragment : Fragment(R.layout.fragment_editor) {
             viewModel.onGreetingSelected(result.getString(GreetingFragment.KEY_TEXT).orEmpty())
         }
         binding.stickersButton.setOnClickListener { chooseStickers() }
-        binding.photoButton.setOnClickListener { it.showComingSoon() }
+        binding.photoButton.setOnClickListener { choosePhoto() }
         binding.saveButton.setOnClickListener {
             saveAnd(binding) { findNavController().popBackStack(R.id.galleryFragment, false) }
         }
@@ -76,6 +90,15 @@ class EditorFragment : Fragment(R.layout.fragment_editor) {
         binding.titleInput.setTextIfChanged(postcard.title)
         binding.textInput.setTextIfChanged(postcard.text)
         binding.backgroundPicker.root.selectedBackground = postcard.background
+        binding.previewPhoto.isVisible = postcard.photoUri != null
+        // render() вызывается на каждую букву текста, а фото нужно загрузить только один раз
+        if (binding.previewPhoto.tag != postcard.photoUri) {
+            binding.previewPhoto.tag = postcard.photoUri
+            binding.previewPhoto.load(postcard.photoUri)
+        }
+        binding.photoButton.setText(
+            if (postcard.photoUri == null) R.string.editor_photo else R.string.editor_photo_change
+        )
         binding.previewText.text =
             postcard.text.ifBlank { getString(R.string.editor_preview_placeholder) }
         binding.postcardPreview.setCardBackgroundColor(
@@ -88,10 +111,14 @@ class EditorFragment : Fragment(R.layout.fragment_editor) {
         container.removeAllViews()
         for (sticker in stickers) {
             val image = ImageView(requireContext())
-            image.setImageResource(StickerImage.byUrl(sticker.imageUrl).drawable)
+            val picture = StickerImage.byUrl(sticker.imageUrl)
+            image.setImageResource(picture.drawable)
             image.contentDescription = sticker.name
+            image.setOnClickListener { it.playStickerAnimation(picture) }
             container.addView(image, size, size)
+            if (shownStickerIds?.contains(sticker.id) == false) image.playStickerAppearance()
         }
+        shownStickerIds = stickers.map { it.id }.toSet()
     }
 
     private fun chooseTemplate() {
@@ -123,6 +150,37 @@ class EditorFragment : Fragment(R.layout.fragment_editor) {
                 .setNegativeButton(R.string.cancel, null)
                 .show()
         }
+    }
+
+    private fun choosePhoto() {
+        val actions = mutableListOf<Pair<Int, () -> Unit>>(
+            R.string.photo_from_gallery to { photoPicker.pickFromGallery() },
+            R.string.photo_from_camera to { takePhoto() }
+        )
+        if (viewModel.draft.value.photoUri != null) {
+            actions += R.string.photo_remove to { viewModel.onPhotoRemoved() }
+        }
+        val names = actions.map { (name, _) -> getString(name) }.toTypedArray()
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.photo_title)
+            .setItems(names) { _, index -> actions[index].second() }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun takePhoto() {
+        val started = photoPicker.takePhoto(viewModel.prepareCameraPhoto())
+        if (!started) showMessage(R.string.error_no_camera)
+    }
+
+    private fun addPhoto(uri: Uri) {
+        lifecycleScope.launch {
+            if (!viewModel.addPhoto(uri)) showMessage(R.string.error_photo)
+        }
+    }
+
+    private fun showMessage(@StringRes message: Int) {
+        view?.let { Snackbar.make(it, message, Snackbar.LENGTH_LONG).show() }
     }
 
     /** Сохраняет открытку, а потом выполняет [action]. Пустую открытку сохранять не даёт. */

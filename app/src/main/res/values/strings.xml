@@ -109,4 +109,12 @@
     <string name="reminder_days">Осталось дней: %1$d. Самое время сделать открытку.</string>
     <string name="notifications_denied">Уведомления запрещены, напоминания не придут</string>
     <string name="notifications_open_settings">Включить</string>
+    <string name="editor_photo_change">Изменить фото</string>
+    <string name="photo_title">Фото для открытки</string>
+    <string name="photo_from_gallery">Выбрать из галереи</string>
+    <string name="photo_from_camera">Сделать снимок</string>
+    <string name="photo_remove">Убрать фото</string>
+    <string name="photo_description">Фото на открытке</string>
+    <string name="error_photo">Не получилось открыть это фото. Выберите другое.</string>
+    <string name="error_no_camera">На телефоне не нашлось приложения камеры</string>
 </resources>
