@@ -5,7 +5,7 @@ import android.view.View
 import androidx.fragment.app.Fragment
 import ru.oreluniver.otkrytochka.R
 import ru.oreluniver.otkrytochka.databinding.FragmentSendBinding
-import ru.oreluniver.otkrytochka.ui.showComingSoon
+import ru.oreluniver.otkrytochka.ui.common.showComingSoon
 
 /** Отправка открытки. Открывается из редактора. */
 class SendFragment : Fragment(R.layout.fragment_send) {

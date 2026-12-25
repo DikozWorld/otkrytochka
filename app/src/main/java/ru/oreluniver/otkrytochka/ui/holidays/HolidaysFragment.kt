@@ -1,30 +1,39 @@
 package ru.oreluniver.otkrytochka.ui.holidays
 
-import android.os.Bundle
-import android.view.View
-import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import ru.oreluniver.otkrytochka.R
-import ru.oreluniver.otkrytochka.databinding.FragmentHolidaysBinding
-import ru.oreluniver.otkrytochka.databinding.ItemHolidayBinding
-import ru.oreluniver.otkrytochka.ui.showComingSoon
+import ru.oreluniver.otkrytochka.data.model.Holiday
+import ru.oreluniver.otkrytochka.ui.common.CrudListFragment
+import ru.oreluniver.otkrytochka.ui.common.CrudViewModel
+import ru.oreluniver.otkrytochka.ui.common.Row
+import ru.oreluniver.otkrytochka.ui.common.dayAndMonth
 
-/** Список праздников с датами. Пока примеры, позже данные придут из базы и сети. */
-class HolidaysFragment : Fragment(R.layout.fragment_holidays) {
+/** Список праздников с напоминаниями. */
+class HolidaysFragment : CrudListFragment<Holiday>(
+    intro = R.string.holidays_intro,
+    addLabel = R.string.holidays_add,
+    editScreen = R.id.holidayEditFragment
+) {
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        val binding = FragmentHolidaysBinding.bind(view)
+    override val viewModel: CrudViewModel<Holiday> by viewModels {
+        CrudViewModel.factory { it.holidayDao() }
+    }
 
-        val holidays = listOf(
-            R.string.holiday_new_year to R.string.holiday_new_year_date,
-            R.string.holiday_womens_day to R.string.holiday_womens_day_date,
-            R.string.holiday_victory_day to R.string.holiday_victory_day_date
-        )
-        for ((name, date) in holidays) {
-            val item = ItemHolidayBinding.inflate(layoutInflater, binding.holidayList, true)
-            item.holidayName.setText(name)
-            item.holidayDate.setText(date)
-        }
-        binding.addButton.setOnClickListener { it.showComingSoon() }
+    override fun toRow(item: Holiday) = Row(
+        id = item.id,
+        title = item.name,
+        subtitle = getString(
+            R.string.holiday_subtitle,
+            item.date.format(dayAndMonth),
+            reminderText(item.remindDaysBefore)
+        ),
+        image = R.drawable.ic_holidays
+    )
+
+    private fun reminderText(days: Int): String = when (days) {
+        1 -> getString(R.string.remind_day)
+        3 -> getString(R.string.remind_three_days)
+        7 -> getString(R.string.remind_week)
+        else -> getString(R.string.remind_days, days)
     }
 }

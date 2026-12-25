@@ -13,13 +13,12 @@
         android:orientation="vertical"
         android:padding="24dp">
 
-        <!-- Заглушка: в ЛР №2 значения будут храниться в SharedPreferences -->
         <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/reminders_switch"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:checked="true"
             android:minHeight="64dp"
+            android:saveEnabled="false"
             android:text="@string/settings_reminders"
             android:textAppearance="@style/Text.Otkrytochka.Body" />
 
@@ -27,10 +26,26 @@
             android:id="@+id/large_text_switch"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:checked="false"
             android:minHeight="64dp"
+            android:saveEnabled="false"
             android:text="@string/settings_large_text"
             android:textAppearance="@style/Text.Otkrytochka.Body" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/stickers_button"
+            style="@style/Button.Otkrytochka.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/title_stickers" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/templates_button"
+            style="@style/Button.Otkrytochka.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/title_templates" />
 
         <TextView
             android:layout_marginTop="24dp"

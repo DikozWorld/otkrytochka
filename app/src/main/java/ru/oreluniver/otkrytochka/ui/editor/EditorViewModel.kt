@@ -1,30 +1,87 @@
 package ru.oreluniver.otkrytochka.ui.editor
 
-import androidx.annotation.ColorRes
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
-import ru.oreluniver.otkrytochka.R
-
-/** Всё, что нужно экрану редактора для отрисовки. */
-data class EditorUiState(
-    val text: String = "",
-    @param:ColorRes val background: Int = R.color.postcard_pink
-)
+import kotlinx.coroutines.launch
+import ru.oreluniver.otkrytochka.OtkrytochkaApp
+import ru.oreluniver.otkrytochka.data.db.AppDatabase
+import ru.oreluniver.otkrytochka.data.model.Postcard
+import ru.oreluniver.otkrytochka.data.model.PostcardBackground
+import ru.oreluniver.otkrytochka.data.model.Sticker
+import ru.oreluniver.otkrytochka.data.model.Template
+import ru.oreluniver.otkrytochka.ui.common.ARG_ID
 
 /** Хранит черновик открытки. Переживает поворот экрана, в отличие от фрагмента. */
-class EditorViewModel : ViewModel() {
+class EditorViewModel(
+    savedStateHandle: SavedStateHandle,
+    private val database: AppDatabase
+) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(EditorUiState())
-    val uiState: StateFlow<EditorUiState> = _uiState.asStateFlow()
+    /** Открытка, которую редактируем. У новой id = 0, пока её не сохранили. */
+    private val _draft = MutableStateFlow(Postcard())
+    val draft: StateFlow<Postcard> = _draft.asStateFlow()
 
-    fun onTextChanged(text: String) {
-        _uiState.update { it.copy(text = text) }
+    /** Наклейки, выбранные для этой открытки. */
+    val selectedStickers: Flow<List<Sticker>> =
+        combine(_draft, database.stickerDao().observeAll()) { postcard, stickers ->
+            stickers.filter { it.id in postcard.stickerIds }
+        }
+
+    init {
+        val id: Long = savedStateHandle[ARG_ID] ?: 0L
+        if (id != 0L) {
+            viewModelScope.launch {
+                database.postcardDao().getById(id)?.let { _draft.value = it }
+            }
+        }
     }
 
-    fun onBackgroundSelected(@ColorRes background: Int) {
-        _uiState.update { it.copy(background = background) }
+    fun onTitleChanged(title: String) = _draft.update { it.copy(title = title) }
+
+    fun onTextChanged(text: String) = _draft.update { it.copy(text = text) }
+
+    fun onBackgroundSelected(background: PostcardBackground) =
+        _draft.update { it.copy(background = background) }
+
+    fun onStickersSelected(ids: List<Long>) = _draft.update { it.copy(stickerIds = ids) }
+
+    fun onTemplateSelected(template: Template) =
+        _draft.update { it.copy(text = template.defaultText, background = template.background) }
+
+    suspend fun allStickers(): List<Sticker> = database.stickerDao().observeAll().first()
+
+    suspend fun allTemplates(): List<Template> = database.templateDao().observeAll().first()
+
+    /** Новую открытку добавляет, существующую обновляет. */
+    suspend fun save() {
+        val postcard = _draft.value
+        if (postcard.id == 0L) {
+            val newId = database.postcardDao().insert(postcard)
+            _draft.update { it.copy(id = newId) }
+        } else {
+            database.postcardDao().update(postcard)
+        }
+    }
+
+    companion object {
+        val Factory: ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                val app = this[APPLICATION_KEY] as OtkrytochkaApp
+                EditorViewModel(createSavedStateHandle(), app.database)
+            }
+        }
     }
 }

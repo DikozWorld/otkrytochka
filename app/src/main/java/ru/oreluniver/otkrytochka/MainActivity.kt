@@ -1,5 +1,7 @@
 package ru.oreluniver.otkrytochka
 
+import android.content.Context
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -9,13 +11,27 @@ import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
+import androidx.navigation.ui.NavigationUI
 import androidx.navigation.ui.setupWithNavController
+import ru.oreluniver.otkrytochka.data.settings.AppSettings
 import ru.oreluniver.otkrytochka.databinding.ActivityMainBinding
 
 /** Единственная Activity: держит верхнюю панель, нижнее меню и контейнер для экранов-фрагментов. */
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+
+    /** Увеличивает весь текст приложения, если это включено в настройках. */
+    override fun attachBaseContext(newBase: Context) {
+        val context = if (AppSettings(newBase).largeText) {
+            val configuration = Configuration()
+            configuration.fontScale = newBase.resources.configuration.fontScale * LARGE_TEXT_SCALE
+            newBase.createConfigurationContext(configuration)
+        } else {
+            newBase
+        }
+        super.attachBaseContext(context)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,7 +58,9 @@ class MainActivity : AppCompatActivity() {
 
         // Повторное нажатие на вкладку возвращает к её первому экрану
         binding.bottomNav.setOnItemReselectedListener { item ->
-            navController.popBackStack(item.itemId, false)
+            val returned = navController.popBackStack(item.itemId, false)
+            // Первого экрана нет в истории (его закрыли после сохранения), значит, открываем заново
+            if (!returned) NavigationUI.onNavDestinationSelected(item, navController)
         }
     }
 
@@ -58,5 +76,9 @@ class MainActivity : AppCompatActivity() {
             binding.bottomNav.isVisible = !insets.isVisible(WindowInsetsCompat.Type.ime())
             insets
         }
+    }
+
+    private companion object {
+        const val LARGE_TEXT_SCALE = 1.25f
     }
 }

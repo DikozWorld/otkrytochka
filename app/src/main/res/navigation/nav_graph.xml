@@ -15,10 +15,17 @@
         android:id="@+id/editorFragment"
         android:name="ru.oreluniver.otkrytochka.ui.editor.EditorFragment"
         android:label="@string/title_editor"
+        tools:layout="@layout/fragment_editor" />
+
+    <!-- Тот же редактор, но для уже сохранённой открытки: её id приходит аргументом -->
+    <fragment
+        android:id="@+id/postcardEditFragment"
+        android:name="ru.oreluniver.otkrytochka.ui.editor.EditorFragment"
+        android:label="@string/title_postcard_edit"
         tools:layout="@layout/fragment_editor">
-        <action
-            android:id="@+id/action_editor_to_send"
-            app:destination="@id/sendFragment" />
+        <argument
+            android:name="id"
+            app:argType="long" />
     </fragment>
 
     <fragment
@@ -31,11 +38,58 @@
         android:id="@+id/holidaysFragment"
         android:name="ru.oreluniver.otkrytochka.ui.holidays.HolidaysFragment"
         android:label="@string/title_holidays"
-        tools:layout="@layout/fragment_holidays" />
+        tools:layout="@layout/fragment_list" />
 
     <fragment
         android:id="@+id/settingsFragment"
         android:name="ru.oreluniver.otkrytochka.ui.settings.SettingsFragment"
         android:label="@string/title_settings"
         tools:layout="@layout/fragment_settings" />
+
+
+    <fragment
+        android:id="@+id/stickersFragment"
+        android:name="ru.oreluniver.otkrytochka.ui.stickers.StickersFragment"
+        android:label="@string/title_stickers"
+        tools:layout="@layout/fragment_list" />
+
+    <fragment
+        android:id="@+id/templatesFragment"
+        android:name="ru.oreluniver.otkrytochka.ui.templates.TemplatesFragment"
+        android:label="@string/title_templates"
+        tools:layout="@layout/fragment_list" />
+
+    <fragment
+        android:id="@+id/holidayEditFragment"
+        android:name="ru.oreluniver.otkrytochka.ui.holidays.HolidayEditFragment"
+        android:label="@string/title_holiday_edit"
+        tools:layout="@layout/fragment_holiday_edit">
+        <argument
+            android:name="id"
+            android:defaultValue="0L"
+            app:argType="long" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/stickerEditFragment"
+        android:name="ru.oreluniver.otkrytochka.ui.stickers.StickerEditFragment"
+        android:label="@string/title_sticker_edit"
+        tools:layout="@layout/fragment_sticker_edit">
+        <argument
+            android:name="id"
+            android:defaultValue="0L"
+            app:argType="long" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/templateEditFragment"
+        android:name="ru.oreluniver.otkrytochka.ui.templates.TemplateEditFragment"
+        android:label="@string/title_template_edit"
+        tools:layout="@layout/fragment_template_edit">
+        <argument
+            android:name="id"
+            android:defaultValue="0L"
+            app:argType="long" />
+    </fragment>
+
 </navigation>
